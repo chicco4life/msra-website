@@ -207,6 +207,30 @@
     var local, session;
     try { local = win.localStorage; } catch (error) { local = null; }
     try { session = win.sessionStorage; } catch (error) { session = null; }
+    // The shop owns the exact production homepage. Keep the Lab, translations,
+    // archived product pages and every other deep link on their original paths.
+    var here = new URL(win.location.href);
+    if (config.enabled && here.origin === 'https://msralab.com') {
+      var store = 'https://www.msralab.com/';
+      if (here.pathname === '/' && config.resourceKey === 'page:home' && config.currentLocale === 'en') {
+        // A cached former www -> apex redirect must not bounce visitors indefinitely.
+        var last = Number(read(session, 'msra-store-visit'));
+        if (!last || Math.abs(Date.now() - last) > 5000) {
+          write(session, 'msra-store-visit', String(Date.now()));
+          win.location.replace(store + here.search + here.hash);
+          return;
+        }
+      }
+      doc.querySelectorAll('[data-msra-nav] .nav-links a, footer a').forEach(function (link) {
+        var dest = new URL(link.href, here.href);
+        if (dest.origin === here.origin && /^\/(?:[a-z]{2}(?:-[a-z]+)?\/)?shop\/?$/i.test(dest.pathname)) {
+          link.href = store + dest.search + dest.hash;
+          link.removeAttribute('aria-current');
+        }
+      });
+      if (here.pathname === '/') return;
+    }
+
     var manuallyChosen = false;
     function status(detail) { doc.dispatchEvent(new win.CustomEvent('msra:language-routing', { detail:detail })); }
     doc.querySelectorAll('[data-language-choice], a[data-source-edition]').forEach(function (link) {

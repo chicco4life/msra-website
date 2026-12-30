@@ -324,5 +324,30 @@ async function test(name, body) {
     assert.equal(local.getItem(api.keys.preference),'fr');assert.equal(events.auxclick instanceof Function,true);
     await new Promise(resolve=>setImmediate(resolve));assert.equal(messages.some(item=>item.status==='manual-choice'),true);
   });
+  await test('Shopify link is limited to the production root and preserves campaign and fragment',async()=>{
+    const session=storage(), arrived=[], root='https://msralab.com/';
+    const fixture=(href,opts={})=>{
+      const config={...configuration(),resourceKey:'page:home',sourceRoute:'/',...opts};
+      const node={dataset:{},textContent:JSON.stringify(config)};
+      const links=['/shop/','/de/shop/','/shop/calmcat/','/learn/','/research/','https://example.com/shop/'].map(href=>({href,removeAttribute(){}}));
+      const win={document:{getElementById:()=>node,querySelectorAll:q=>q.startsWith('[data-msra-nav]')?links:[],dispatchEvent(){}},
+        location:{href,replace:url=>arrived.push(url)},sessionStorage:session,localStorage:storage(),
+        navigator:{userAgent:'Mozilla',languages:['en']},setTimeout,clearTimeout,AbortController,
+        fetch(){throw new Error('shop navigation must not fetch');},CustomEvent:class{}};
+      api.install(win);
+      return links.map(x=>x.href);
+    };
+    fixture(root+'?utm_campaign=care&src=a%2Bb#details');
+    assert.deepEqual(arrived,['https://www.msralab.com/?utm_campaign=care&src=a%2Bb#details']);
+    fixture(root); // A cached reverse redirect gets a functional page.
+    const links=fixture(root+'research/',{resourceKey:'page:research',sourceRoute:'/research/'});
+    assert.deepEqual(links,['https://www.msralab.com/','https://www.msralab.com/','/shop/calmcat/','/learn/','/research/','https://example.com/shop/']);
+    for (const path of ['learn/','de/','de/learn/cats/urinary-health/after-urinary-blockage/','shop/','research/library/']) fixture(root+path);
+    fixture('https://www.msralab.com/');fixture('http://127.0.0.1:8768/');fixture('https://preview.example.com/');
+    fixture(root,{enabled:false});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(arrived.length,1);
+  });
+
   console.log(JSON.stringify({result:'PASS',checks,networkRequests:0,scope:'offline pure resolution, injected fetch/storage/timers and minimal DOM fixtures; no browser/account operations'}));
 })().catch(error=>{console.error(error);process.exitCode=1;});
