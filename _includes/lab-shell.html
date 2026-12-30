@@ -1,0 +1,53 @@
+{% assign lab_locale = page.locale | default: 'en' %}
+{% assign lab_home = false %}
+{% if page.url == '/research/' or page.translation_key == 'page:research' %}{% assign lab_home = true %}{% endif %}
+{% assign lab_entry = site.data.publication_manifest.lab_pages[page.url] %}
+{% assign lab_ui = site.data.lab_ui[lab_locale] %}
+{% assign lab_home_path = site.data.localization_registry.resources['page:research'].variants[lab_locale].url %}
+{% assign local_lab = site.data.localized_ui[lab_locale] %}
+{% assign ref_count = 0 %}{% for list in site.data.research_publications.projects %}{% assign ref_count = ref_count | plus: list.references.size %}{% endfor %}
+<!DOCTYPE html>
+<html lang="{{ lab_locale | escape }}" data-content-locale="{{ lab_locale | escape }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{% include analytics.html %}
+{% if lab_home %}
+  {% if lab_locale == 'en' %}{% include seo.html %}{% else %}{% include localized-seo.html %}{% endif %}
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":{{ site.data.localized_seo['page:research'][lab_locale].title | jsonify }},"url":{{ page.url | absolute_url | jsonify }},"inLanguage":{{ lab_locale | jsonify }},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":{{ lab_ui.urinary | jsonify }},"url":"https://msralab.com/research/topics/feline-urinary-health/"},{"@type":"ListItem","position":2,"name":{{ lab_ui.weather | jsonify }},"url":"https://msralab.com/research/topics/rabbit-digestion-weather/"},{"@type":"ListItem","position":3,"name":{{ lab_ui.gut | jsonify }},"url":"https://msralab.com/research/topics/dog-gut-health/"},{"@type":"ListItem","position":4,"name":{{ lab_ui.skin | jsonify }},"url":"https://msralab.com/research/topics/dog-skin-health/"}]}}</script>
+{% else %}
+  <title>{{ page.title | escape }}{% unless page.title contains 'MSRA Lab' %} | MSRA Lab{% endunless %}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta name="robots" content="{% if site.localization_public_release and lab_entry %}index,follow{% else %}noindex,follow{% endif %}">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"{% if page.url == '/research/contact/' %}ContactPage{% else %}CollectionPage{% endif %}","name":{{ page.title | jsonify }},"url":{{ page.url | absolute_url | jsonify }},"inLanguage":"en","description":{{ page.description | jsonify }},"isPartOf":{"@type":"WebSite","name":"MSRA Lab","url":"https://msralab.com/research/"}}</script>
+{% endif %}
+<link rel="icon" href="/assets/msra-lab/lab/favicon.png">
+<link rel="stylesheet" href="/assets/msra-lab/lab.css?v={{ site.time | date: '%s' }}">
+<script defer src="/assets/msra-lab/lab.js?v={{ site.time | date: '%s' }}"></script>
+</head>
+<body id="top" class="is-research-hub" data-realm="lab"><a class="skip-link" href="#main">{{ lab_ui.skip | escape }}</a>
+<header class="site-header lab-site-header">
+<div class="lab-header-inner">
+ <a href="{{ lab_home_path }}" class="logo lab-logo" aria-label="MSRA Lab home"><span class="lab-brand-lockup"><span class="lab-brand-icon" aria-hidden="true"><img src="/assets/msra-lab/lab/favicon.png" alt="" width="34" height="38" decoding="async"></span><span class="lab-brand-type"><strong>MSRA</strong><span class="lab-brand-label">LAB</span></span></span></a>
+ <button class="mobile-menu" type="button" aria-label="Open navigation" aria-controls="primary-nav" aria-expanded="false"><span></span><span></span><span></span>
+</button>
+ <nav class="primary-nav" id="primary-nav" aria-label="Lab navigation"><a href="{{ lab_home_path }}">MSRA Lab</a><a href="{{ lab_home_path }}#topics">{{ lab_ui.library | escape }}</a><a href="{{ lab_home_path }}#approach">{{ lab_ui.approach | escape }}</a><a href="/research/contact/">{{ lab_ui.contact | escape }}</a>
+</nav>
+ {% if lab_home %}
+{% capture lab_menu %}{% include edition-menu.html %}{% endcapture %}
+{{ lab_menu }}
+{% endif %}
+<a href="https://www.msralab.com/" class="lab-shop-link">MSRA Shop</a></div>
+</header>
+
+{% if lab_home %}{% include lab-index.html %}{% else %}{{ content }}{% endif %}
+<footer class="lab-end">
+<div class="research-shell"><a href="{{ lab_home_path }}" class="logo lab-logo" aria-label="MSRA Lab home"><span class="lab-brand-lockup"><span class="lab-brand-icon" aria-hidden="true"><img src="/assets/msra-lab/lab/favicon.png" alt="" width="34" height="38" decoding="async"></span><span class="lab-brand-type"><strong>MSRA</strong><span class="lab-brand-label">LAB</span></span></span></a>
+<nav aria-label="Lab resources"><a href="{% unless lab_locale == 'en' %}/{{ lab_locale | downcase }}{% endunless %}/learn/">{{ lab_ui.guides | escape }}</a><a href="{% unless lab_locale == 'en' %}/{{ lab_locale | downcase }}{% endunless %}/research/library/">{{ lab_ui.librarySource | escape }}</a><a href="https://github.com/chicco4life/MSRA-Open-Research" target="_blank" rel="noopener">{{ lab_ui.knowledge | escape }}</a><a href="{% unless lab_locale == 'en' %}/{{ lab_locale | downcase }}{% endunless %}/privacy/">{{ lab_ui.privacy | escape }}</a><a href="/research/contact/">{{ lab_ui.contactLab | escape }}</a><a href="https://www.msralab.com/">MSRA Shop</a>
+</nav></div>
+</footer>
+
+{% if lab_home %}{% include language-routing.html %}{% endif %}
+</body>
+</html>

@@ -1,0 +1,74 @@
+<main id="main" class="research-hub lab-landing" tabindex="-1">
+      <section id="approach" class="lab-plate" aria-labelledby="lab-hero-title">
+        <div class="lab-currents" aria-hidden="true"></div>
+        <div class="research-shell lab-plate-inner">
+          <div class="lab-intro">
+            <p class="research-eyebrow">MSRA Lab / {{ lab_ui.initiative | escape }}</p>
+            <h1 id="lab-hero-title">{{ lab_ui.title }}
+</h1>
+            <p class="lab-hero-statement">{{ lab_ui.mission | escape }}</p>
+            <a href="#topics" class="lab-explore">{{ lab_ui.explore | escape }} <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+          </div>
+          <div class="lab-figure" data-lab-network>
+            <div class="lab-orbits" aria-hidden="true"></div>
+            <img class="lab-engraving" src="/assets/msra-lab/lab/tortoise.webp" width="680" height="755" alt="An engraved tortoise carrying an apple on its shell" decoding="async" fetchpriority="high">
+            <nav class="lab-annotations" aria-label="Research topics"><a hreflang="en" href="/research/topics/feline-urinary-health/" class="lab-pin" data-topic-id="feline-urinary"><span>01 / {{ lab_ui.cats | escape }}</span><strong>{{ lab_ui.urinary | escape }}</strong></a><a hreflang="en" href="/research/topics/rabbit-digestion-weather/" class="lab-pin" data-topic-id="rabbit-gut"><span>02 / {{ lab_ui.rabbits | escape }}</span><strong>{{ lab_ui.weather | escape }}</strong></a><a hreflang="en" href="/research/topics/dog-gut-health/" class="lab-pin" data-topic-id="dog-gut-health"><span>03 / {{ lab_ui.dogs | escape }}</span><strong>{{ lab_ui.gut | escape }}</strong></a><a hreflang="en" href="/research/topics/dog-skin-health/" class="lab-pin" data-topic-id="dog-skin-health"><span>04 / {{ lab_ui.dogs | escape }}</span><strong>{{ lab_ui.skin | escape }}</strong></a>
+</nav>
+          </div>
+        </div>
+        <div class="research-shell lab-legend"><span>{{ lab_ui.slogan | escape }}</span>
+<button type="button" data-lab-motion data-pause="{{ lab_ui.pause | escape }}" data-resume="{{ lab_ui.resume | escape }}">{{ lab_ui.pause | escape }}</button></div>
+      </section>
+      <section id="topics" class="lab-topics research-shell" aria-labelledby="topics-title" data-library-browser>
+<div class="lab-section-heading"><div><p class="research-eyebrow">01 / {{ lab_ui.browse | escape }}</p>
+<h2 id="topics-title">{{ lab_ui.library | escape }}</h2><p class="library-intro">{{ lab_ui.intro | escape }}</p></div><label class="lab-topic-search"><span class="sr-only">{{ lab_ui.search | escape }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" data-topic-search placeholder="{{ lab_ui.search | escape }}" autocomplete="off"></label></div>
+<div class="library-tabs" role="tablist" aria-label="Choose what to read" data-library-tabs>
+<button type="button" role="tab" id="index-guides-tab" aria-controls="index-shared-panel" aria-selected="true" tabindex="0" data-library-view="guides">{{ lab_ui.guides | escape }}</button>
+<button type="button" role="tab" id="index-publications-tab" aria-controls="index-shared-panel" aria-selected="false" tabindex="-1" data-library-view="publications">{{ lab_ui.papers | escape }}</button></div><p class="library-view-description" data-library-show="guides">{{ lab_ui.guideHelp | escape }}</p><p class="library-view-description" data-library-show="publications" hidden>{{ lab_ui.paperHelp | escape }}</p><div id="index-shared-panel" role="tabpanel" aria-labelledby="index-guides-tab" data-library-panel="shared" tabindex="0">
+<div class="lab-cluster-grid">
+<article class="lab-cluster" data-topic-id="feline-urinary" data-topic-search-text="{{ lab_ui.urinary | escape }} {{ lab_ui.cats | escape }} Urinary health Find the relevant guide, keep a useful record for the clinic and inspect the research behind the explanations."><a hreflang="en" href="/research/topics/feline-urinary-health/" class="lab-cluster-main" data-library-topic-link data-guide-href="/research/topics/feline-urinary-health/" data-publication-href="/research/topics/feline-urinary-health/?view=publications" data-guide-label="{{ lab_ui.urinary | escape }} — {{ lab_ui.nine | escape }}" data-publication-label="{{ lab_ui.urinary | escape }} — {{ lab_ui.forty | escape }}" aria-label="{{ lab_ui.urinary | escape }} — {{ lab_ui.nine | escape }}"><span class="lab-cluster-number" aria-hidden="true">01</span><span class="lab-cluster-name"><span class="lab-cluster-species">{{ lab_ui.cats | escape }}</span>
+<h3>{{ lab_ui.urinary | escape }}</h3></span><span class="lab-cluster-count"><span data-library-show="guides">{{ lab_ui.nine | escape }}</span><span data-library-show="publications" hidden>{{ lab_ui.forty | escape }}</span></span><span class="lab-cluster-arrow" aria-hidden="true">↗</span></a>
+</article>
+<article class="lab-cluster" data-topic-id="rabbit-gut" data-topic-search-text="{{ lab_ui.weather | escape }} {{ lab_ui.rabbits | escape }} Digestion and environment What studies say about hot and cold weather, feeding and gut health—and where the evidence is still limited."><a hreflang="en" href="/research/topics/rabbit-digestion-weather/" class="lab-cluster-main" data-library-topic-link data-guide-href="/research/topics/rabbit-digestion-weather/" data-publication-href="/research/topics/rabbit-digestion-weather/?view=publications" data-guide-label="{{ lab_ui.weather | escape }} — {{ lab_ui.one | escape }}" data-publication-label="{{ lab_ui.weather | escape }} — {{ lab_ui.forty | escape }}" aria-label="{{ lab_ui.weather | escape }} — {{ lab_ui.one | escape }}"><span class="lab-cluster-number" aria-hidden="true">02</span><span class="lab-cluster-name"><span class="lab-cluster-species">{{ lab_ui.rabbits | escape }}</span>
+<h3>{{ lab_ui.weather | escape }}</h3></span><span class="lab-cluster-count"><span data-library-show="guides">{{ lab_ui.one | escape }}</span><span data-library-show="publications" hidden>{{ lab_ui.forty | escape }}</span></span><span class="lab-cluster-arrow" aria-hidden="true">↗</span></a>
+</article>
+<article class="lab-cluster" data-topic-id="dog-gut-health" data-topic-search-text="{{ lab_ui.gut | escape }} {{ lab_ui.dogs | escape }} Gut health, diarrhea &amp; microbiome Returning soft stools, diarrhea study outcomes and questions about the canine gut microbiome."><a hreflang="en" href="/research/topics/dog-gut-health/" class="lab-cluster-main" data-library-topic-link data-guide-href="/research/topics/dog-gut-health/" data-publication-href="/research/topics/dog-gut-health/?view=publications" data-guide-label="{{ lab_ui.gut | escape }} — {{ lab_ui.available | escape }}" data-publication-label="{{ lab_ui.gut | escape }} — {{ lab_ui.three | escape }}" aria-label="{{ lab_ui.gut | escape }} — {{ lab_ui.available | escape }}"><span class="lab-cluster-number" aria-hidden="true">03</span><span class="lab-cluster-name"><span class="lab-cluster-species">{{ lab_ui.dogs | escape }}</span>
+<h3>{{ lab_ui.gut | escape }}</h3></span><span class="lab-cluster-count"><span data-library-show="guides">{{ lab_ui.available | escape }}</span><span data-library-show="publications" hidden>{{ lab_ui.three | escape }}</span></span><span class="lab-cluster-arrow" aria-hidden="true">↗</span></a>
+</article>
+<article class="lab-cluster" data-topic-id="dog-skin-health" data-topic-search-text="{{ lab_ui.skin | escape }} {{ lab_ui.dogs | escape }} Skin health, itch &amp; yeast Paw licking, itch, yeast and how to read different kinds of skin evidence."><a hreflang="en" href="/research/topics/dog-skin-health/" class="lab-cluster-main" data-library-topic-link data-guide-href="/research/topics/dog-skin-health/" data-publication-href="/research/topics/dog-skin-health/?view=publications" data-guide-label="{{ lab_ui.skin | escape }} — {{ lab_ui.available | escape }}" data-publication-label="{{ lab_ui.skin | escape }} — {{ lab_ui.six | escape }}" aria-label="{{ lab_ui.skin | escape }} — {{ lab_ui.available | escape }}"><span class="lab-cluster-number" aria-hidden="true">04</span><span class="lab-cluster-name"><span class="lab-cluster-species">{{ lab_ui.dogs | escape }}</span>
+<h3>{{ lab_ui.skin | escape }}</h3></span><span class="lab-cluster-count"><span data-library-show="guides">{{ lab_ui.available | escape }}</span><span data-library-show="publications" hidden>{{ lab_ui.six | escape }}</span></span><span class="lab-cluster-arrow" aria-hidden="true">↗</span></a>
+</article></div></div><p class="lab-search-status" data-topic-search-status data-empty="{{ lab_ui.empty | escape }}" aria-live="polite"></p>
+<div class="lab-index-foot"><p>{{ lab_ui.topicHelp | escape }}{% unless lab_locale == 'en' %} ({{ local_lab.english_suffix | escape }}){% endunless %}</p><a href="{% unless lab_locale == 'en' %}/{{ lab_locale | downcase }}{% endunless %}/learn/about/" class="research-link">{{ lab_ui.about | escape }}</a></div>
+</section>
+      <div class="research-shell lab-archive">
+<details id="original-reports">
+<summary>{{ lab_ui.reports | escape }} <span>{% if lab_locale == 'en' %}{{ site.data.research.projects | size }} reports · {{ ref_count }} references{% else %}{{ ref_count }} · {{ site.data.localized_support[lab_locale].publication_count | escape }}{% endif %}</span>
+</summary>
+{% if lab_locale == 'en' %}
+<div class="rcards" id="kb-notes">
+  {% for rp in site.data.research.projects %}{% include research-card.html p=rp %}{% endfor %}
+</div>
+{% include research-publications.html %}
+{% else %}
+<div class="localized-prose" id="localized-content" lang="{{ lab_locale }}" data-localized-body data-public-copy-id="page:research">
+  {% include localized-body.html content=content %}
+</div>
+{% endif %}
+</details>
+ <div class="lab-follow"><div>
+<h2>{{ lab_ui.follow | escape }}</h2><p>{{ lab_ui.choose | escape }}</p></div><a href="{% unless lab_locale == 'en' %}/{{ lab_locale | downcase }}{% endunless %}/learn/updates/" class="lab-shop-link">{{ lab_ui.updates | escape }}</a></div></div>
+<section class="lab-commerce" aria-labelledby="lab-commerce-title">
+<div class="research-shell lab-commerce-inner">
+<div class="lab-commerce-copy"><p class="research-eyebrow">{{ lab_ui.other | escape }}</p>
+<h2 id="lab-commerce-title">{{ lab_ui.commerce | escape }}</h2><p>{{ lab_ui.products | escape }}</p><a href="https://www.msralab.com/" class="lab-shop-button">MSRA Shop</a></div>
+<div class="lab-commerce-products">
+<article class="lab-product-row"><img src="/assets/msra-lab/gut-relief-packshot.webp" alt="Gut Relief packaging" loading="lazy" decoding="async"><div><p class="lab-product-kind">{{ lab_ui.gutLabel | escape }}</p>
+<h3>Gut Relief</h3><a href="https://www.msralab.com/products/dog-probiotic-chews-with-prebiotics-and-pumpkin-powder-canine-probiotics-for-dogs" class="research-link">{{ lab_ui.buyGut | escape }}</a></div>
+</article>
+<article class="lab-product-row"><img src="/assets/msra-lab/skin-comfort-packshot.webp" alt="Skin Comfort packaging" loading="lazy" decoding="async"><div><p class="lab-product-kind">{{ lab_ui.skinLabel | escape }}</p>
+<h3>Skin Comfort</h3><a href="https://www.msralab.com/products/allergy-itch-support-chews-for-dogs-omega-3-skin-coat-soft-chews" class="research-link">{{ lab_ui.buySkin | escape }}</a></div>
+</article></div></div>
+</section>
+<nav class="research-return research-shell" aria-label="Research and store navigation"><a href="{{ lab_home_path }}" class="research-link">MSRA Lab</a>
+</nav>
+    </main>

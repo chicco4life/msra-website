@@ -1,3 +1,8 @@
+{% if page.url == '/' and jekyll.environment == 'production' %}
+{% include store-entry.html %}
+{% elsif page.url == '/research/' %}
+{% include lab-shell.html %}
+{% else %}
 <!DOCTYPE html>
 <html lang="en" data-content-locale="en" data-lang="en">
 <head>
@@ -46,3 +51,5 @@
 {% include language-routing.html %}
 </body>
 </html>
+
+{% endif %}

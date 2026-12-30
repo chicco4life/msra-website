@@ -3,6 +3,9 @@
 {%- assign localized_source = localization_registry.resources[page.translation_key] -%}
 {%- assign localized_locale = localization_registry.locales[page.locale] -%}
 {%- assign localized_canonical = page.url | absolute_url -%}
+{% if page.translation_key == 'page:research' %}
+{% include lab-shell.html %}
+{% else %}
 <!DOCTYPE html>
 <html data-content-locale="{{ page.locale | escape }}" lang="{{ page.locale | escape }}" dir="{{ localized_ui.direction | escape }}">
 <head>
@@ -49,3 +52,5 @@
 {% include language-routing.html %}
 </body>
 </html>
+
+{% endif %}

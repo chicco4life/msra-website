@@ -8,7 +8,7 @@
 {%- assign edition_more_label = site.data.edition_menu.more_labels[edition_current_locale] | default: site.data.edition_menu.more_labels.en -%}
 {% if edition_resource.variants.size > 1 %}
 <details class="edition-menu" data-language-menu>
-  <summary aria-label="{{ edition_ui.language_switch_label | escape }}: {{ edition_current_language.label | escape }}" title="{{ edition_current_language.label | escape }}"><span lang="{{ edition_current_locale | escape }}">{{ edition_current_language.label | escape }}</span><span aria-hidden="true">⌄</span></summary>
+  <summary aria-label="{{ edition_ui.language_switch_label | escape }}: {{ edition_current_language.label | escape }}" title="{{ edition_current_language.label | escape }}"><span lang="{{ edition_current_locale | escape }}">{% if lab_home %}{{ edition_current_locale | upcase | escape }}{% else %}{{ edition_current_language.label | escape }}{% endif %}</span><span aria-hidden="true">⌄</span></summary>
   <div class="edition-menu__panel">
     <p>{{ edition_ui.language_switch_label | escape }}</p>
     <ul data-language-primary>
@@ -20,7 +20,7 @@
         {% for edition_pair in edition_resource.variants %}{% assign edition_locale = edition_pair[0] %}{% unless edition_primary_locales contains edition_locale %}{% include edition-menu-link.html locale=edition_locale %}{% endunless %}{% endfor %}
       </ul>
     </details>
-    <small>{{ edition_ui.language_switch_note | escape }}</small>
+    {% unless lab_home %}<small>{{ edition_ui.language_switch_note | escape }}</small>{% endunless %}
   </div>
 </details>
 {% endif %}

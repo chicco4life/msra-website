@@ -49,6 +49,7 @@ class Page(HTMLParser):
         self.ids, self.h1s, self.canonicals, self.alternates = [], [], [], []
         self.links, self.assets, self.forms, self.scripts, self.modals = [], [], [], [], []
         self.metadata, self.equivalents, self.ready_nodes = {}, [], []
+        self.refresh = []
         self._stack, self._title, self._h1, self._script = [], None, None, None
         self.feed(text)
         self.close()
@@ -61,6 +62,7 @@ class Page(HTMLParser):
         if tag == 'title': self._title = []
         if tag == 'h1': self._h1 = []
         if tag == 'meta':
+            if attrs.get('http-equiv', '').lower() == 'refresh': self.refresh.append(attrs.get('content'))
             name = attrs.get('name') or attrs.get('property')
             if name: self.metadata.setdefault(name.lower(), []).append(attrs.get('content', ''))
         if tag == 'link':
@@ -124,6 +126,9 @@ class Audit:
         self.brand = scalar(config, 'brand', 'MSRA Lab')
         self.ga = scalar(config, 'google_analytics', 'G-R7JTFRCH80')
         self.records = {}
+        manifest = json.loads((root/'_data/publication_manifest.json').read_text())
+        self.lab_pages = set(manifest['lab_pages'])
+        self.redirects = manifest['storefront_redirects'] if self.production else {}
         for key, resource in self.registry['resources'].items():
             for locale, variant in resource['variants'].items():
                 route = variant['url']
@@ -155,7 +160,7 @@ class Audit:
         try: target = urlsplit(urljoin(self.absolute(route), href))
         except ValueError: return None
         host = urlsplit(self.origin).hostname
-        if target.hostname not in (host, 'www.' + host): return None
+        if target.hostname != host: return None  # www is a separate Shopify deployment.
         path = unquote(target.path)
         if self.base:
             if path != self.base and not path.startswith(self.base + '/'): return ('', target)
@@ -168,7 +173,10 @@ class Audit:
 
     def expected_alternates(self, resource):
         mapping = {lc: self.absolute(v['url']) for lc, v in resource['variants'].items()}
-        mapping['x-default'] = self.absolute(resource['variants']['en']['url'])
+        if resource['source_route'] in self.redirects:
+            mapping.pop('en')
+        else:
+            mapping['x-default'] = self.absolute(resource['variants']['en']['url'])
         return mapping
 
     def alternate_map(self, nodes, route, code):
@@ -259,6 +267,17 @@ class Audit:
                    {'actual': actual, 'expected': expected_switches})
         self.counts['routing_pages_checked'] += 1
 
+    def check_entry(self, route, page):
+        destination = self.redirects[route]
+        self.check(route == '/' and destination == 'https://www.msralab.com/', 'store_host', route)
+        self.check(page.canonicals == [destination] and not page.alternates, 'store_canonical', route)
+        self.check(page.refresh == ['0; url=' + destination], 'store_html_redirect', route)
+        entry = (self.root/'_includes/store-entry.js').read_text().strip()
+        self.check(len(page.scripts) == 1 and page.scripts[0]['text'].strip() == entry, 'store_inline_redirect', route)
+        self.check(not page.forms and not page.assets and not page.modals, 'store_entry_dependency', route)
+        self.check({a['href'] for a in page.links} == {destination, '/research/', 'mailto:info@msralab.com'}, 'store_fallback_links', route)
+        self.check(page.h1s == ['Better pet health starts at home.'], 'store_fallback_headline', route, page.h1s)
+
     def check_html(self, route, record=None):
         page = self.page(route)
         if not page: return
@@ -271,6 +290,11 @@ class Audit:
         self.check(bool(page.title), 'empty_title', route)
         self.check(len(page.meta('description')) == 1 and bool(normal(page.meta('description')[0])),
                    'meta_description', route, page.meta('description'))
+        if route in self.redirects:
+            self.check_entry(route, page)
+            self.check_links(route, page)
+            return
+        self.check(not page.refresh, 'unexpected_redirect', route)
         self.check_analytics(route, page)
         self.check_links(route, page)
         self.check(not any(provider_url(a.get('action')) for a in page.forms)
@@ -278,6 +302,14 @@ class Audit:
                    'active_email_collection', route,
                    {'provider_forms': [f for f in page.forms if provider_url(f.get('action'))],
                     'provider_requests': [s for s in page.assets if provider_url(s)], 'ready_nodes': page.ready_nodes})
+        if route in self.lab_pages:
+            self.check(page.canonicals == [self.absolute(route)] and page.lang == 'en', 'lab_identity', route)
+            self.check(not page.alternates and page.noindex is not self.release, 'lab_language_and_indexing', route)
+            self.check(not page.forms and not page.modals, 'lab_forms', route)
+            self.check('main' in page.ids and 'primary-nav' in page.ids, 'lab_layout', route)
+            self.check(any(a['href'] == 'https://www.msralab.com/' for a in page.links), 'lab_shop_return', route)
+            self.counts['lab_directories_and_contact'] += 1
+            return
         if not record: return
         key, resource, locale, variant = record
         self.check(page.lang == locale, 'html_language', route, {'actual': page.lang, 'expected': locale})
@@ -338,6 +370,13 @@ class Audit:
             self.check(page.meta('og:image') == [urljoin(self.origin + self.base + '/', image.lstrip('/'))],
                        'product_og_image', route, {'actual': page.meta('og:image'), 'source_image': image})
         self.check_routing(route, page, key, resource, locale)
+        if key == 'page:research':
+            self.check(not page.modals and not page.forms, 'lab_index_forms', route)
+            self.check({'approach','topics','original-reports','referenced-publications'} <= set(page.ids), 'lab_sections', route)
+            self.check(self.lab_pages <= {a['href'] for a in page.links}, 'lab_directory_links', route)
+            if locale == 'en':
+                self.check(sum(x.startswith('cited-') for x in page.ids) == 81, 'lab_citations', route)
+            return
         self.check(len(page.modals) == 1 and page.modals[0].get('data-signup-ready') == 'false'
                    and page.modals[0].get('data-signup-mode') == 'preview', 'email_preview_modal', route, page.modals)
 
@@ -378,8 +417,9 @@ class Audit:
         entries = document.findall(ns+'url')
         urls = [node.findtext(ns+'loc') or '' for node in entries]
         self.check(len(urls) == len(set(urls)), 'sitemap_duplicate_urls', '/sitemap.xml')
-        expected = set()
+        expected = {self.absolute(p) for p in self.lab_pages} if self.release else set()
         for route, record in self.records.items():
+            if route in self.redirects: continue
             key, resource, _, _ = record
             if self.discovery_eligible(key, resource):
                 page = self.page(route)
@@ -388,6 +428,10 @@ class Audit:
                    {'missing': sorted(expected-set(urls)), 'unexpected': sorted(set(urls)-expected)})
         for entry, url in zip(entries, urls):
             target = self.internal(url or '', '/')
+            if target and target[0] in self.lab_pages:
+                page = self.page(target[0])
+                self.check(page and not page.noindex and page.canonicals == [url] and len(entry) == 1, 'lab_sitemap', target[0])
+                continue
             pair = self.records.get(target[0]) if target else None
             self.check(pair is not None, 'sitemap_unknown_route', '/sitemap.xml', url)
             if not pair: continue
@@ -417,12 +461,15 @@ class Audit:
             if not self.check(self.path(route).is_file(), 'missing_route', route): continue
             if record[1]['kind'] == 'feed': self.check_feed(route, record)
             else: self.check_html(route, record)
+        for route in self.lab_pages:
+            if self.check(self.path(route).is_file(), 'missing_lab_page', route):
+                self.check_html(route)
         # Check additional output HTML as well, rather than hiding unregistered
         # documents from duplicate-ID, broken-link, analytics and collection QA.
         for path in self.built.rglob('*.html'):
             rel = path.relative_to(self.built).as_posix()
             route = '/' + (rel[:-10] if rel.endswith('index.html') else rel)
-            if route in self.records: continue
+            if route in self.records or route in self.lab_pages: continue
             self.counts['unregistered_html_pages'] += 1
             self.check_html(route)
         self.check_sitemap()

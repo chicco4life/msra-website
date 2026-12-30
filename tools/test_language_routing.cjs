@@ -349,5 +349,26 @@ async function test(name, body) {
     assert.equal(arrived.length,1);
   });
 
+  await test('Production entry runs independently of JS assets and holds a stale return',()=>{
+    const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../_includes/store-entry.js'),'utf8');
+    const entry=new Function('window',source), store=storage(), home='https://msralab.com/';
+    function route(href,session=storage()) {
+      let target;
+      const location=new URL(href);
+      location.replace=value=>{target=value};
+      entry({location,sessionStorage:session});
+      return target;
+    }
+    assert.equal(route(home+'?utm_campaign=test&ref=a%2Bb#products',store),'https://www.msralab.com/?utm_campaign=test&ref=a%2Bb#products');
+    assert.equal(route(home,store),undefined);
+    assert.equal(route(home+'index.html'),'https://www.msralab.com/');
+    assert.equal(route(home+'?ask=calmcat#inquire'),undefined);
+    const noStorage={getItem(){throw new Error('unavailable')}};
+    assert.equal(route(home,noStorage),'https://www.msralab.com/?msra_store_redirect=1');
+    assert.equal(route(home+'?msra_store_redirect=1',noStorage),undefined);
+    for(const href of [home+'research/',home+'learn/',home+'ja/research/',home+'es/',home+'products/', 'http://127.0.0.1:8798/', 'https://www.msralab.com/']) {
+      assert.equal(route(href),undefined);
+    }
+  });
   console.log(JSON.stringify({result:'PASS',checks,networkRequests:0,scope:'offline pure resolution, injected fetch/storage/timers and minimal DOM fixtures; no browser/account operations'}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

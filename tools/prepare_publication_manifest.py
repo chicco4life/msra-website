@@ -6,10 +6,28 @@ New content identities stay out of discovery until deliberately added here and
 checked in a fresh production build. Existing scientific review states are kept.
 """
 import argparse
+from hashlib import sha256
 from datetime import date
 import json
 from pathlib import Path
 from prepare_localizations import ROOT, build_registry
+
+# These are new English-only directories and a contact page. They do not
+# silently inherit translations or weaken the 18-edition manuscript checks.
+LAB_ROUTES = (
+    '/research/topics/feline-urinary-health/', '/research/topics/rabbit-digestion-weather/',
+    '/research/topics/dog-gut-health/', '/research/topics/dog-skin-health/', '/research/contact/',
+)
+
+def lab_pages(root):
+    entries = {}
+    for route in LAB_ROUTES:
+        source = 'lab-pages/' + route.strip('/').split('/')[-1] + '.html'
+        body = (root/source).read_bytes()
+        assert ('permalink: ' + route + '\n').encode() in body
+        entries[route] = {'source':source, 'sha256':sha256(body).hexdigest()}
+    assert {p.name for p in (root/'lab-pages').glob('*.html')} == {Path(v['source']).name for v in entries.values()}
+    return entries
 
 def build_manifest(root, prepared_on):
     registry = build_registry(root)
@@ -31,6 +49,12 @@ def build_manifest(root, prepared_on):
         'review_scope':'Technical/content-preservation verification; native editorial and independent veterinary review are not asserted.',
         'new_identity_policy':'An unlisted content identity stays noindex and cannot trigger automatic routing.',
         'resources':resources,
+        'lab_pages':lab_pages(root),
+        'lab_ui_sha256':sha256((root/'_data/lab_ui.json').read_bytes()).hexdigest(),
+        'lab_assets':{p.relative_to(root).as_posix():sha256(p.read_bytes()).hexdigest()
+                      for p in sorted((root/'assets/msra-lab').rglob('*')) if p.is_file() and not p.name.startswith('.')},
+        'storefront_redirects':{'/':'https://www.msralab.com/'},
+        'entry_script_sha256':sha256((root/'_includes/store-entry.js').read_bytes()).hexdigest(),
     }
 
 
@@ -54,7 +78,7 @@ def main():
     else:
         destination.write_text(encoded)
     resources = manifest['resources']
-    print(json.dumps({'check_only':args.check, 'resources':len(resources),'prepared_indexable_routes':sum(len(r['locales']) for r in resources.values() if r['indexable'])}))
+    print(json.dumps({'check_only':args.check, 'resources':len(resources),'prepared_indexable_routes':sum(len(r['locales']) for r in resources.values() if r['indexable']) + len(LAB_ROUTES) - 1}))
 
 
 if __name__ == '__main__':
